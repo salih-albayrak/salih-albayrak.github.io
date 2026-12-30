@@ -1,122 +1,150 @@
-let allArticles = [];
-let currentTopic = "physics";
+const DATA_URL = "data/articles.json";
 
-const topicButtons = document.querySelectorAll(".topic-btn");
-const searchInput = document.getElementById("tag-search");
-const listView = document.getElementById("list-view");
 const articleGrid = document.getElementById("article-grid");
-const articleView = document.getElementById("article-view");
-const articleBody = document.getElementById("article-body");
-const backBtn = document.getElementById("back-to-list-btn");
-const centerWindow = document.getElementById("center-window");
+const searchInput = document.getElementById("tag-search-input");
+const topicButtons = Array.from(document.querySelectorAll(".topic-btn"));
 
-async function init() {
-  try {
-    const response = await fetch("data/articles.json");
-    allArticles = await response.json();
-    renderArticleCards();
-  } catch (err) {
-    articleGrid.innerHTML = "<p>Could not load data/articles.json.</p>";
+let allArticles = [];
+let activeTopic = "all";
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function getArticleUrl(article) {
+  return article.url || article.file || "#";
+}
+
+function setActiveTopicButton(topic) {
+  activeTopic = topic || "all";
+  for (const btn of topicButtons) {
+    const isMatch = btn.dataset.topic === activeTopic;
+    btn.classList.toggle("is-active", isMatch);
+    btn.setAttribute("aria-pressed", String(isMatch));
   }
 }
 
-function getFilteredArticles() {
-  const rawQuery = searchInput.value.trim().toLowerCase();
-  const queryTerms = rawQuery
-    .split(/[\s,]+/)
-    .filter((term) => term.length > 0);
-
-  return allArticles.filter((article) => {
-    if (article.topic.toLowerCase() !== currentTopic) {
-      return false;
-    }
-    if (queryTerms.length === 0) {
-      return true;
-    }
-    const articleTags = (article.tags || []).map((t) => t.toLowerCase());
-    return queryTerms.every((term) =>
-      articleTags.some((tag) => tag.includes(term))
-    );
-  });
+function syncTopicQuery(topic) {
+  const url = new URL(window.location.href);
+  if (topic && topic !== "all") {
+    url.searchParams.set("topic", topic);
+  } else {
+    url.searchParams.delete("topic");
+  }
+  history.replaceState({ topic }, "", url);
 }
 
-function renderArticleCards() {
-  const matches = getFilteredArticles();
+function matchesQuery(article, rawQuery) {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+
+  const dateMatch = (article.date || "").toLowerCase().includes(q);
+  const titleMatch = (article.title || "").toLowerCase().includes(q);
+  const tagMatch = (article.tags || []).some((tag) =>
+    String(tag).toLowerCase().includes(q)
+  );
+
+  return dateMatch || titleMatch || tagMatch;
+}
+
+function renderArticleCards(articles) {
   articleGrid.innerHTML = "";
 
-  if (matches.length === 0) {
-    articleGrid.innerHTML = `<p>No articles found in <strong>${currentTopic}</strong> for that tag.</p>`;
+  if (!articles.length) {
+    articleGrid.innerHTML = "<p>No matching writings.</p>";
     return;
   }
 
-  matches.forEach((article) => {
-    const card = document.createElement("div");
+  for (const article of articles) {
+    const card = document.createElement("a");
     card.className = "article-card";
-    card.setAttribute("role", "button");
-    card.setAttribute("tabindex", "0");
+    card.href = getArticleUrl(article);
 
-    const tagsText = (article.tags || []).join(", ");
+    const tagsHtml = (article.tags || [])
+      .map((tag) => `<span>#${escapeHtml(tag)}</span>`)
+      .join(" ");
+
+    const thumbHtml = article.thumbnail
+      ? `<img src="${escapeHtml(article.thumbnail)}" alt="${escapeHtml(article.title)}" loading="lazy" />`
+      : "";
+
+    const dateHtml = article.date
+      ? `<span class="card-date-badge">${escapeHtml(article.date)}</span>`
+      : "";
 
     card.innerHTML = `
       <div class="card-thumb-box">
-        <img src="${article.thumbnail}" alt="${article.title}" />
+        ${thumbHtml}
+        ${dateHtml}
       </div>
-      <div class="card-title">${article.title}</div>
-      <div class="card-tags"><span>tags:</span> ${tagsText}</div>
+      <div class="card-title">${escapeHtml(article.title)}</div>
+      <div class="card-tags">${tagsHtml}</div>
     `;
 
-    card.addEventListener("click", () => openArticle(article));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openArticle(article);
-      }
-    });
-
     articleGrid.appendChild(card);
-  });
-}
-
-async function openArticle(article) {
-  listView.classList.add("is-hidden");
-  articleView.classList.remove("is-hidden");
-  centerWindow.scrollTop = 0;
-  articleBody.innerHTML = "<p>Loading...</p>";
-
-  try {
-    const response = await fetch(article.file);
-    if (!response.ok) throw new Error("Missing article file");
-    const html = await response.text();
-    articleBody.innerHTML = html;
-    if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-      await window.MathJax.typesetPromise([articleBody]);
-    }
-  } catch (err) {
-    articleBody.innerHTML = `<p>Error loading <code>${article.file}</code>.</p>`;
   }
 }
 
-function showListView() {
-  articleView.classList.add("is-hidden");
-  listView.classList.remove("is-hidden");
-  centerWindow.scrollTop = 0;
+function renderFilteredArticles() {
+  const query = searchInput ? searchInput.value : "";
+
+  const filtered = allArticles.filter((article) => {
+    const topicOk = activeTopic === "all" || article.topic === activeTopic;
+    return topicOk && matchesQuery(article, query);
+  });
+
+  renderArticleCards(filtered);
 }
 
-topicButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    topicButtons.forEach((b) => b.classList.remove("is-active"));
-    btn.classList.add("is-active");
-    currentTopic = btn.dataset.topic.toLowerCase();
-    searchInput.value = "";
-    showListView();
-    renderArticleCards();
+function bindEvents() {
+  for (const btn of topicButtons) {
+    btn.addEventListener("click", (event) => {
+      const topic = btn.dataset.topic || "all";
+      if (btn.tagName === "A") {
+        event.preventDefault();
+      }
+      setActiveTopicButton(topic);
+      syncTopicQuery(topic);
+      renderFilteredArticles();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", renderFilteredArticles);
+  }
+
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(window.location.search);
+    setActiveTopicButton(params.get("topic") || "all");
+    renderFilteredArticles();
   });
-});
+}
 
-searchInput.addEventListener("input", () => {
-  renderArticleCards();
-});
+async function init() {
+  bindEvents();
 
-backBtn.addEventListener("click", showListView);
+  const initialTopic = new URLSearchParams(window.location.search).get("topic") || "all";
+  setActiveTopicButton(initialTopic);
+
+  articleGrid.innerHTML = "<p>Loading writings...</p>";
+
+  try {
+    const response = await fetch(DATA_URL, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    allArticles = Array.isArray(data) ? [...data] : [];
+    allArticles.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    renderFilteredArticles();
+  } catch (err) {
+    articleGrid.innerHTML = `<p>Could not load <code>${escapeHtml(DATA_URL)}</code>.</p>`;
+  }
+}
 
 init();
