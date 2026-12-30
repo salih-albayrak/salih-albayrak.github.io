@@ -5,7 +5,8 @@
     "topic": "physics",
     "tags": ["hamiltonian", "statistical-mechanics", "phase-space"],
     "thumbnail": "assets/thumbnails/phase-space.png",
-    "file": "articles/phase-space-notes.html"
+    "url": "articles/phase-space-notes.html",
+    "date": ""
   },
   {
     "id": "set-theory-notes",
@@ -13,6 +14,7 @@
     "topic": "maths",
     "tags": ["set-theory", "relations", "logic", "proofs"],
     "thumbnail": "assets/thumbnails/set-theory.png",
-    "file": "articles/test.html"
+    "url": "articles/test.html",
+    "date": ""
   }
 ]
