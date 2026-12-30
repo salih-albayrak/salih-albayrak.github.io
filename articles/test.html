@@ -74,9 +74,14 @@
           </p>
 
           <div class="article-actions">
-            <button type="button" class="print-btn" onclick="window.print()">Print / Save PDF</button>
+            <button type="button" class="print-btn" onclick="window.print()" aria-label="Print article">
+              <svg class="print-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="currentColor" d="M6 3h12v4H6V3zm12 6H6a3 3 0 0 0-3 3v5h4v4h10v-4h4v-5a3 3 0 0 0-3-3zm-3 10H9v-5h6v5zm3-6.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
+              </svg>
+              <span>Print</span>
+            </button>
           </div>
-        </div>
+
 
         <aside class="article-figures">
           <figure>
