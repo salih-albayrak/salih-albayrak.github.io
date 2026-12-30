@@ -332,14 +332,64 @@ a:hover {
   color: var(--bg-space);
 }
 
-/* Clean print / PDF output */
+
+/* Styled print button matching the retro dark/blue/red aesthetic */
+.article-actions {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-line);
+}
+
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-panel);
+  color: var(--text-silver);
+  border: 1px solid var(--accent-blue);
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.print-btn .print-icon {
+  color: var(--accent-blue-bright);
+  flex-shrink: 0;
+}
+
+.print-btn:hover {
+  border-color: var(--accent-red);
+  color: var(--accent-blue-bright);
+}
+
+.print-btn:hover .print-icon {
+  color: var(--accent-red);
+}
+
+.print-btn:active {
+  background-color: var(--accent-blue);
+  color: var(--bg-space);
+}
+
+.print-btn:active .print-icon {
+  color: var(--bg-space);
+}
+
+/* Clean print / PDF output: pure black ink + permanent right-side margin/figure lane */
 @media print {
+  @page {
+    margin: 0.65in;
+  }
+
   html, body {
     height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
     color: #000000 !important;
-    font-size: 11pt;
+    font-size: 10.5pt;
     line-height: 1.45;
   }
 
@@ -360,59 +410,81 @@ a:hover {
   }
 
   .article-body {
-    display: block !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 2.15in !important;
+    column-gap: 0.3in !important;
+    align-items: start !important;
     max-width: 100% !important;
+    width: 100% !important;
     margin: 0 !important;
   }
 
   .article-prose {
+    grid-column: 1 !important;
     padding-left: 0 !important;
+    color: #000000 !important;
   }
 
+  .article-prose *,
   .article-prose h2,
   .article-prose h3,
+  .article-prose p,
   .article-meta,
-  .article-title-date {
+  .article-title-date,
+  .article-figures,
+  .article-figures *,
+  .article-figures figcaption,
+  a,
+  mjx-container,
+  mjx-container * {
     color: #000000 !important;
     background: transparent !important;
-    border-color: #999999 !important;
+    border-color: #000000 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .article-title-date {
+    border: 1px solid #000000 !important;
+    padding: 0 5px !important;
   }
 
   .article-prose h3 {
+    border-bottom: 1px solid #000000 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
 
+  /* Keeps the right-hand lane reserved even when an article has no figures */
   .article-figures {
-    margin-top: 18pt;
-    display: block !important;
+    grid-column: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12pt !important;
+    min-height: 1px;
   }
 
   .article-figures figure {
-    border: 1px solid #999999 !important;
-    background: #ffffff !important;
-    margin-bottom: 14pt;
-    max-width: 360px;
+    border: 1px solid #000000 !important;
+    padding: 6pt !important;
+    margin: 0 !important;
+    width: 100% !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   .article-figures img {
+    width: 100% !important;
+    height: auto !important;
     border: none !important;
   }
 
-  .article-figures figcaption {
-    color: #333333 !important;
-  }
-
   a {
-    color: #000000 !important;
     text-decoration: none !important;
   }
+}
 
-  mjx-container {
-    color: #000000 !important;
-  }
+  
 }
 
 
