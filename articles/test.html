@@ -1,24 +1,71 @@
-<div class="article-prose">
-  <h2>Notes on Axiomatic Set Theory and Relations</h2>
-  <div class="article-meta">Topic: Maths | Tags: set-theory, relations, logic, proofs</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes on Axiomatic Set Theory and Relations — Salih Albayrak</title>
+  <link rel="stylesheet" href="../style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]]
+      },
+      svg: {
+        fontCache: "global"
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-title">Salih Albayrak</h1>
+  </header>
 
-  <p>
-    A binary relation $R$ on a set $A$ is a subset $R \subseteq A \times A$. We say $R$ is
-    <strong>antisymmetric</strong> if for all $x, y \in A$:
-    $$(x R y \land y R x) \implies x = y.$$
-  </p>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Topics">
+      <ul class="topic-list">
+        <li><a class="topic-btn" href="../index.html" data-topic="all">All</a></li>
+        <li><a class="topic-btn" href="../index.html?topic=projects" data-topic="projects">Projects</a></li>
+        <li><a class="topic-btn" href="../index.html?topic=physics" data-topic="physics">Physics</a></li>
+        <li><a class="topic-btn is-active" href="../index.html?topic=maths" data-topic="maths">Maths</a></li>
+        <li><a class="topic-btn" href="../index.html?topic=biology" data-topic="biology">Biology</a></li>
+      </ul>
+    </aside>
 
-  <h3>1. Antisymmetry vs. Asymmetry</h3>
-  <p>
-    Unlike antisymmetry, <strong>asymmetry</strong> forbids reflexive pairs altogether:
-    $$\forall x, y \in A, \quad x R y \implies \neg(y R x).$$
-    Setting $y = x$ shows immediately that every asymmetric relation is irreflexive.
-  </p>
-</div>
+    <main class="center-window" id="center-window">
+      <div class="article-toolbar">
+        <a class="back-btn" href="../index.html?topic=maths">&lt;- Back</a>
+      </div>
 
-<aside class="article-figures">
-  <figure>
-    <img src="assets/figures/relation-properties.png" alt="Directed graph comparing antisymmetric and asymmetric relations" />
-    <figcaption>Fig 1. Antisymmetry permits self-loops; asymmetry forbids them.</figcaption>
-  </figure>
-</aside>
+      <article class="article-body">
+        <div class="article-prose">
+          <h2>Notes on Axiomatic Set Theory and Relations</h2>
+          <span class="article-title-date">2026-12-25</span>
+          <div class="article-meta">Topic: Maths | Tags: set-theory, relations, logic, proofs</div>
+
+          <p>
+            A binary relation $R$ on a set $A$ is a subset $R \subseteq A \times A$. We write $x R y$
+            as shorthand for $(x, y) \in R$. We say $R$ is <strong>antisymmetric</strong> if for all
+            $x, y \in A$:
+            $$(x R y \land y R x) \implies x = y.$$
+          </p>
+
+          <h3>1. Antisymmetry vs. Asymmetry</h3>
+          <p>
+            Unlike antisymmetry, <strong>asymmetry</strong> forbids mutual pairs altogether:
+            $$\forall x, y \in A, \quad x R y \implies \neg(y R x).$$
+            Instantiating $y = x$ shows immediately that every asymmetric relation is irreflexive,
+            whereas a partial order can be reflexive (like $\le$) while remaining antisymmetric.
+          </p>
+
+          <h3>2. Equivalence Classes and Partitions</h3>
+          <p>
+            An equivalence relation $\sim$ on $A$ is reflexive, symmetric, and transitive. Its
+            equivalence classes $[x] = \{y \in A : y \sim x\}$ form a partition of $A$: distinct
+            classes are disjoint, and their union is all of $A$.
+          </p>
+        </div>
+
+        <aside
